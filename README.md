@@ -21,8 +21,8 @@ Get the signed plugin from **[Releases](../../releases)**. Pick the APK that mat
 
 | Your ATAK-CIV | Download |
 |---|---|
-| **5.7** | [v1.18.3](../../releases/tag/v1.18.3) |
-| **5.6** | [v1.18.2](../../releases/tag/v1.18.2) |
+| **5.7** | [v1.18.3](https://github.com/tcmouratec/atakhrf1/releases/tag/v1.18.3) |
+| **5.6** | [v1.18.2](https://github.com/tcmouratec/atakhrf1/releases/tag/v1.18.2) |
 
 Older versions: [v1.16.2 (ATAK 5.7)](../../releases/tag/v1.16.2) · [v1.16.1 (ATAK 5.6)](../../releases/tag/v1.16.1).
 
