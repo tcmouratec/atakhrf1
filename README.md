@@ -12,7 +12,7 @@
 
 Phone and tablet · ATAK-CIV 5.6 and 5.7 · Receive-only · Free
 
-![atakhrf1 screens](images/layout-9-1.18-idioma-droneid.png)
+<img width="1500" height="900" alt="layout-9-1 18-idioma-droneid" src="https://github.com/user-attachments/assets/b64930fd-b9cb-493c-82cb-191c5ebf4a74" />
 *Illustrative mockup of v1.18 (made-up values), not a capture of the running plugin.*
 
 ## Download
