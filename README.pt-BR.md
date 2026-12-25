@@ -1,11 +1,13 @@
 # atakhrf1
 
-**Plugin ATAK que transforma um HackRF One ligado ao celular ou tablet Android em analisador de espectro portátil, ferramenta de detecção de drones/RF e localizador por RSSI, enviando informações ao mapa do ATAK via Cursor-on-Target (CoT).**
+**Plugin ATAK para Android que transforma um HackRF One em analisador de espectro, detector de drones/RF e localizador por RSSI, com saída no mapa do TAK em Cursor-on-Target (CoT).**
 
-*English: [README.md](README.md)*
+🇺🇸 [Read in English](README.md)
 
-> Projeto independente da comunidade. Sem vínculo ou endosso do TAK Product Center, da Great Scott Gadgets ou de fabricantes.
-> Somente recepção. Cumprir a legislação de rádio e privacidade do seu país é responsabilidade sua.
+Celular e tablet · ATAK-CIV 5.6 e 5.7 · Somente recepção · Gratuito
+
+![Telas do atakhrf1](images/layout-9-1.18-idioma-droneid.png)
+*Mockup ilustrativo da v1.18 (valores inventados), não é captura do plugin rodando.*
 
 ## Download
 
@@ -13,65 +15,76 @@ Baixe o plugin assinado em **[Releases](../../releases)**. Escolha o APK da vers
 
 | Seu ATAK-CIV | Download |
 |---|---|
-| **5.7** | [v1.16.2](../../releases/tag/v1.16.2) |
-| **5.6** | [v1.16.1](../../releases/tag/v1.16.1) |
+| **5.7** | [v1.18.3](../../releases/tag/v1.18.3) |
+| **5.6** | [v1.18.2](../../releases/tag/v1.18.2) |
 
-Os APKs são assinados pelo Third Party Pipeline do TAK.gov, então carregam no **ATAK-CIV da Play Store**.
+Versões anteriores: [v1.16.2 (ATAK 5.7)](../../releases/tag/v1.16.2) · [v1.16.1 (ATAK 5.6)](../../releases/tag/v1.16.1).
+
+Os APKs são assinados pelo Third Party Pipeline do TAK.gov, então carregam no **ATAK-CIV da Play Store**. Desinstale antes qualquer versão compilada localmente (debug). O SHA-256 de cada arquivo está nas notas da release.
 
 ## O que faz
 
-O painel tem quatro abas: **Scan | Caça | IA | Catálogo**. Funciona em tablet e celular.
-
 ### Scan
-- Espectro e waterfall ao vivo, limiar ajustável, HackRF reconhecido e operado só pelo plugin.
-- Quatro categorias de interesse, cada uma só com as ferramentas compatíveis: **Drones, Celular, Rádios, ISM**.
-- Faixas pré-definidas por categoria com perfis de análise: celular (uplink/downlink, operadora por faixa), planos de canais de rádio (FRS/GMRS, PMR446, UHF/VHF, marítimo, aeronáutico), Wi-Fi 2,4 GHz, FPV 5,8 GHz, ISM genérico.
-- Modos: **análise da faixa**, **espectro livre** (picos genéricos), **scan geral de drones** (7 faixas) e **scan burst** (janelas estreitas, burst do DroneID).
-- Banco de assinaturas de drones (44 entradas com fonte) e casamento de canais FPV de 433 MHz a 5,8 GHz, incluindo FPV analógico de 900 MHz a 1,3 GHz e links de controle de longo alcance.
-- Detecções ficam destacadas no espectro com cores por idade, e os alertas do scan de drones ficam retidos em um aviso até serem limpos.
-- **Ouvir**: demodulação FM/AM com squelch e escuta automática.
-- **Inspecionar**: janela de 1 MHz (cerca de 1 kHz de resolução) com espectro e waterfall, usando receptor I/Q próprio.
-- **Gravar I/Q**: 5 segundos a 2 Msps em `.cs8` + `.json` (frequência, ganhos, posição, hora), com limite de armazenamento configurável. Nunca apaga sozinho.
+- Espectro e waterfall ao vivo de um HackRF One por USB OTG.
+- Categorias de interesse (Drones, Celular, Rádios, ISM) e presets de faixa, com modos de varredura por categoria.
+- Banco de assinaturas de drones, varredura geral e por rajada, com as detecções destacadas.
+- **Modo DroneID da DJI (I/Q)** (v1.18): recebe I/Q a 15,36 Msps e gira pelas frequências de DroneID em 2,4 e 5,8 GHz (13 de pesquisa pública, mais 3 extras na *varredura ampla*). Detecta a rajada (~0,64 ms), confere a estrutura OFDM (prefixo cíclico, 9 símbolos) e a sequência Zadoff-Chu. Cartão **âmbar** = "DroneID presente (não decodificado)"; **vermelho** = "confirmado". Gera CoT, entrada no Catálogo e alerta. **Gravar DroneID (I/Q)** salva 3 s a 15,36 Msps (~92 MB) para análise no PC (Inspectrum, GNU Radio).
+- **Enlaces de vídeo digital de drone** (v1.17): classificados pela largura (DJI/Walksnail 25 e 50 Mbps, HDZero), pelo canal digital e pela continuidade, o que separa de Wi-Fi 5 GHz. Perfil próprio nas faixas 5,1 e 5,2/5,3 GHz. O vídeo em si não é decodificado nem mostrado.
+- Ouvir FM/AM, inspecionar uma janela de 1 MHz e gravar 5 s de I/Q (`.cs8` + `.json`). As gravações nunca são apagadas automaticamente.
 
 ### Caça
-- Localização por RSSI de links de drone em frequência fixa (Wi-Fi 2,4 GHz, FPV analógico 5,8 GHz): girando antena direcional com a bússola ou caminhando com GPS.
-- Mapa ao vivo no ATAK: trilha das medições, linha de marcação, fonte estimada e círculo de incerteza. A linha mostra só a direção; o círculo é incerteza, não garantia.
+- Localização por RSSI para enlaces de **frequência fixa**, com saída ao vivo no mapa do ATAK.
+- A linha mostra só a direção e o círculo mostra a incerteza. Nenhum dos dois garante a posição da fonte.
 
 ### IA (opcional, só online)
-- Segunda opinião de um LLM sobre picos e candidatos. Offline, o plugin segue normal e nunca espera por ela.
-- Anthropic e qualquer endpoint compatível com OpenAI (OpenRouter, Ollama, endpoint compatível do Gemini...). Tem botão **Testar IA**.
-- Vereditos honestos: Provável (70%+), Possível (40-69%), Inconclusivo (<40%), Desconhecido. Vale o nível mais cauteloso. Nunca identifica pessoa nem transmissor.
+- Uma segunda opinião sobre a detecção. Nunca é obrigatória, e o plugin funciona completo offline sem ela.
+- Funciona com endpoints Anthropic e compatíveis com OpenAI.
+- Veredictos cautelosos: nunca identifica uma pessoa nem um transmissor específico.
 
 ### Catálogo
-- Catálogo persistente de frequências (Observações, Capturas, Alertas) com filtros e exportação CSV.
-- Envie uma entrada ao mapa por CoT. A posição é onde o sinal foi recebido mais forte, **não** a posição da fonte, e o texto do marcador avisa isso.
-- **Limpar** remove os marcadores do plugin direto do mapa do ATAK.
+- Catálogo persistente de frequências, com exportação CSV.
+- Envie entradas ao mapa. O marcador não é a posição da fonte.
 
 ### Mapa e diagnóstico
-- CoT com UID estável (`a-u-A` para candidatos a drone, `a-u-G` nos demais). Sem fix de GPS, nenhuma posição é publicada.
-- Registros periódicos de diagnóstico (bateria, memória, temperatura, modo em execução).
-- As versões são cumulativas: um teste de regressão falha se alguma função de versão anterior deixar de ser alcançável.
+- Identificadores CoT estáveis. Nenhuma posição é publicada sem fix de GPS.
+- **Limpar** remove os itens do plugin do mapa do ATAK.
+- Registros de diagnóstico periódicos.
+
+### Idioma
+- **Config. > Idioma / Language:** Automático (padrão), Português ou English. Vale na hora no painel inteiro, nos textos da análise, nos rótulos enviados como CoT e na resposta da IA.
 
 ## Limitações
-- Detecção é triagem por energia. Não identifica modelo nem número de série do drone (isso é função do Remote ID).
-- Um HackRF atende um aplicativo por vez.
-- A chave da API de IA fica em texto simples nas preferências do plugin, no aparelho. Use chave gratuita ou restrita.
-- Houve reinícios inexplicados de um Galaxy Tab A7 Lite durante scans; a causa não foi confirmada e há diagnóstico embutido para investigar.
-- A Caça só funciona em links de frequência fixa; links com salto de frequência (OcuSync, ELRS) não são suportados.
+
+- **Somente recepção.** O plugin nunca transmite.
+- **O DroneID detecta só a presença.** Serial e posição do drone/piloto **ainda não são decodificados** (previsto para uma versão futura). Modelos novos, sem DroneID aberto, podem aparecer só como energia.
+- Os enlaces de vídeo digital são classificados, não decodificados.
+- A Caça funciona só para enlaces que ficam em uma frequência. Não acompanha salto de frequência.
+- **Ainda sem teste em campo com drone real.** Testes automáticos de PC e a compilação contra o SDK do ATAK passam.
+- Os resultados são indícios para o operador, não prova. Confirme sempre por outros meios.
+- Confira as regras de monitoramento de rádio do seu país antes de usar.
 
 ## Requisitos
-- ATAK-CIV 5.6 no Android, HackRF One, USB OTG.
+
+- ATAK-CIV 5.6 ou 5.7 no Android (celular ou tablet), HackRF One, USB OTG.
 
 ## Apoie o projeto
 
-Se o atakhrf1 for útil para você, pode apoiar o desenvolvimento com uma doação por Pix:
+O plugin é gratuito. Se ele ajuda sua equipe, considere apoiar o trabalho:
 
-[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-donate-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/tiagoufbao)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy_Me_a_Coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/tiagoufbao)
 
-**Chave Pix (e-mail):** `tiagoufba@gmail.com`
+Ou com doação via Pix (Brasil): `tiagoufba@gmail.com`
 
 ## Termos de uso
-O plugin é distribuído gratuitamente, somente em formato binário. O código-fonte não é publicado. Você pode usá-lo, mas não pode redistribuir, modificar nem revender sem autorização. Fornecido "como está", sem garantia. O ATAK e seu SDK têm termos próprios.
+
+O plugin é distribuído gratuitamente, **somente em binário, no estado em que se encontra e sem garantia**. O código-fonte não é publicado. Você pode usá-lo e compartilhar o APK assinado sem alterações. Não modifique, revenda nem descompile. Você é responsável por usá-lo de acordo com as leis do seu país.
 
 ## Software de terceiros
-O plugin inclui **libusb** (LGPL-2.1, https://github.com/libusb/libusb) e **libhackrf** (BSD-3-Clause, https://github.com/greatscottgadgets/hackrf). O código-fonte delas está disponível nesses links.
+
+- [libusb](https://libusb.info/), LGPL-2.1
+- [libhackrf](https://github.com/greatscottgadgets/hackrf), BSD-3-Clause
+
+## Sobre
+
+Feito por Tiago (Salvador, Brasil). Projeto independente, sem vínculo com o TAK Product Center. ATAK e TAK são produtos do TAK Product Center.
+
